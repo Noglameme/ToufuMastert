@@ -71,6 +71,33 @@ namespace Tofu.EditorTools
                 + "　场景未保存");
         }
 
+        [MenuItem("豆腐仙人/工具/检查：磨盘倒豆区")]
+        static void Verify()
+        {
+            var mill = Object.FindObjectOfType<MillGrinder>();
+            var scoop = Object.FindObjectOfType<BeanScoop>();
+            var zone = mill != null ? mill.transform.Find(ZoneName) : null;
+            if (zone == null) { Debug.LogError("[磨盘倒豆区] 没找到 石磨/" + ZoneName); return; }
+
+            var box = zone.GetComponent<BoxCollider>();
+            Debug.Log("[磨盘倒豆区] 检查：路径=" + mill.transform.name + "/" + ZoneName
+                + "　activeSelf=" + zone.gameObject.activeSelf
+                + "　BoxCollider=" + (box != null)
+                + "　isTrigger=" + (box != null && box.isTrigger)
+                + "　本地尺寸=" + (box != null ? box.size.ToString("F3") : "-")
+                + "　世界中心=" + (box != null ? box.bounds.center.ToString("F3") : "-")
+                + "　世界尺寸=" + (box != null ? box.bounds.size.ToString("F3") : "-")
+                + "　Rigidbody=" + (zone.GetComponent<Rigidbody>() != null)
+                + "　接线=" + (scoop != null && scoop.millPourZone == box ? "木勺.BeanScoop.millPourZone 指本区" : "未接线或不一致"));
+        }
+
         static Bounds BoundsOf(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return new Bounds(t.position, Vector3.zero);
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            return b;
+        }
     }
 }
