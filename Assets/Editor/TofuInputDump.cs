@@ -36,6 +36,7 @@ namespace Tofu.EditorTools
 
             DumpController(sb, rig, "Left Controller");
             DumpController(sb, rig, "Right Controller");
+            DumpInteractor(sb);
 
             var settings = InputSystem.settings;
             if (settings != null)
@@ -44,6 +45,42 @@ namespace Tofu.EditorTools
                     settings.name));
 
             Debug.Log(sb.ToString());
+        }
+
+        static void DumpInteractor(StringBuilder sb)
+        {
+            var it = Object.FindObjectOfType<Interactor>();
+            if (it == null) { sb.AppendLine("[Interactor] 未找到"); return; }
+            sb.AppendLine("[Interactor] 挂在 " + it.gameObject.name + "  active=" + it.gameObject.activeInHierarchy);
+            sb.AppendLine("  useHandInVR=" + it.useHandInVR + " grabByXRI=" + it.grabByXRI
+                          + " handRadius=" + it.handRadius + " reach=" + it.reach);
+            sb.AppendLine("  vrHandLeft=" + Desc(it.vrHandLeft) + "  vrHandRight=" + Desc(it.vrHandRight));
+            sb.AppendLine("  handLeft=" + Desc(it.handLeft) + "  handRight=" + Desc(it.handRight));
+            if (Application.isPlaying)
+            {
+                sb.AppendLine("[设备] InputSystem.devices = " + InputSystem.devices.Count);
+                foreach (var d in InputSystem.devices)
+                {
+                    if (!(d is UnityEngine.InputSystem.XR.XRController) && d.layout.ToLower().Contains("xr") == false) continue;
+                    var tp = d.TryGetChildControl<UnityEngine.InputSystem.Controls.ButtonControl>("triggerPressed");
+                    var gp = d.TryGetChildControl<UnityEngine.InputSystem.Controls.ButtonControl>("gripPressed");
+                    sb.AppendLine("  - " + d.displayName + " [" + d.layout + "] enabled=" + d.enabled
+                                  + " triggerPressed=" + (tp != null) + " gripPressed=" + (gp != null));
+                }
+            }
+        }
+
+        static string Desc(Transform t)
+        {
+            if (t == null) return "(null)";
+            return t.name + "@" + t.gameObject.activeInHierarchy + " /" + PathOf(t);
+        }
+
+        static string PathOf(Transform t)
+        {
+            var s = t.name;
+            for (var p = t.parent; p != null; p = p.parent) s = p.name + "/" + s;
+            return s;
         }
 
         static void DumpController(StringBuilder sb, GameObject rig, string name)
