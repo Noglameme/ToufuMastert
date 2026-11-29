@@ -526,7 +526,8 @@ namespace Tofu
             if (ps == null && pm != null && pm.Index == 8 && pm.CurrentTarget != null
                 && Vector3.Distance(cam.transform.position, pm.CurrentTarget.position) <= reach)
                 ps = pm.CurrentTarget.GetComponentInChildren<PressStation>(true);
-            if (ps != null && heldLeft != null && heldLeft.label == "铁锅"
+            if (ps == null && pm != null && pm.Index == 8) ps = FindObjectOfType<PressStation>();
+            if (ps != null && Holding("铁锅")
                 && pm != null && pm.Index == 8 && !ps.Poured)
             {
                 Prompt = "左键　倒进模具";
@@ -716,18 +717,18 @@ namespace Tofu
             if (hoverHold != null)
             {
                 // 手上已经有东西时，E 是放下，不是再拿一件
-                if (heldLeft != null)
+                if (HeldTool != null)
                 {
-                    Prompt = "E　放下 " + heldLeft.label + "　（先放下再拿别的）";
+                    Prompt = "E　放下 " + HeldTool.label + "　（先放下再拿别的）";
                     return;
                 }
                 Prompt = "E　拿起 " + hoverHold.label;
                 return;
             }
 
-            if (heldLeft != null)
+            if (HeldTool != null)
             {
-                Prompt = "E　放下 " + heldLeft.label;
+                Prompt = "E　放下 " + HeldTool.label;
                 return;
             }
 
