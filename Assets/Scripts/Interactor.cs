@@ -32,6 +32,8 @@ namespace Tofu
         public GameObject bucketPileTemplate;
         [Tooltip("勾上以后在 Console 里打射线命中的物体和距离，调试用")]
         public bool debugAim = false;
+        [Tooltip("勾上后每次扳机 / 侧键都打一行 [输入]，头显里排查用")]
+        public bool debugInput = false;
         [Tooltip("勾上后按 ] 键可以把当前工序直接填满，用来跳步测试")]
         public bool debugSkipStep = false;
         [Tooltip("勾上＝拿放交给 XRI 的 XRGrabInteractable，代码里的 E 键抓取失效")]
@@ -52,9 +54,40 @@ namespace Tofu
         Holdable heldRight;
 
         public GameObject HoverObject { get; private set; }
-        public string Prompt { get; private set; }
+        string promptText;
+        /// <summary>HUD 提示：VR 里自动把 PC 键位（左键 / E）换成手柄键位（扳机 / 侧键）。</summary>
+        public string Prompt
+        {
+            get
+            {
+                if (!HandMode || string.IsNullOrEmpty(promptText)) return promptText;
+                return promptText.Replace("左键", "扳机").Replace("E　", "侧键　");
+            }
+            private set { promptText = value; }
+        }
         public bool Advancing { get; private set; }
         public bool IsHoldingSomething { get { return heldLeft != null || heldRight != null; } }
+
+        /// <summary>本帧是不是 VR 手模式（两只手柄都在场）。</summary>
+        public bool HandMode { get; private set; }
+
+        // 手上那件东西（左手优先）。PC 的 E 键只会放进 heldLeft，VR 里哪只手拿都可能
+        Holdable HeldTool { get { return heldLeft != null ? heldLeft : heldRight; } }
+
+        /// <summary>左右手任意一只拿着指定 label 的东西。</summary>
+        bool Holding(string label)
+        {
+            return (heldLeft != null && heldLeft.label == label)
+                || (heldRight != null && heldRight.label == label);
+        }
+
+        /// <summary>手上（左右都算，左手优先）挂着的某种组件。</summary>
+        T HeldComp<T>() where T : Component
+        {
+            if (heldLeft != null) { var c = heldLeft.GetComponent<T>(); if (c != null) return c; }
+            if (heldRight != null) return heldRight.GetComponent<T>();
+            return null;
+        }
         [Tooltip("勾上以后在 Console 打小步（SubIndex）的变化")]
         public bool debugSub = false;
         // 手附近最近的、不是玩家自己、也不是手上拿着的那件东西
@@ -74,6 +107,7 @@ namespace Tofu
                 if (c == null) continue;
                 if (c.transform.IsChildOf(transform)) continue;
                 if (heldLeft != null && c.transform.IsChildOf(heldLeft.transform)) continue;
+                if (heldRight != null && c.transform.IsChildOf(heldRight.transform)) continue;
                 if (c.isTrigger) continue;
                 if (c.GetComponentInParent<UnityEngine.XR.Interaction.Toolkit.XRBaseInteractor>() != null) continue;
 
@@ -231,6 +265,7 @@ namespace Tofu
 
             // VR：手碰到哪个就互动哪个；左右手各算一次，取当前用的那只手
             bool handMode = useHandInVR && vrHandRight != null && vrHandRight.gameObject.activeInHierarchy;
+            HandMode = handMode;
             if (handMode)
             {
                 Collider cL = NearestToHand(vrHandLeft);
