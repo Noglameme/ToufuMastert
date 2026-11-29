@@ -50,6 +50,22 @@ namespace Tofu
         [Tooltip("木桶 A 上方的判定区域，拖一个 Collider 进来（勾不勾 Is Trigger 都行）")]
         public Collider beanPourZone;
 
+        [Header("手柄震动：只给这三个动作，抓取本身由 XR Direct Interactor 震")]
+        [Tooltip("关掉＝这三个动作也不震。抓取/松手/手碰物体的震动来自手柄上的 XR Direct Interactor，不受这里影响")]
+        public bool hapticEnabled = true;
+        [Range(0f, 1f), Tooltip("拧水龙头的震动强度")]
+        public float faucetHapticAmp = 0.45f;
+        [Tooltip("拧水龙头的震动时长（秒）")]
+        public float faucetHapticLen = 0.08f;
+        [Range(0f, 1f), Tooltip("挑中一颗坏豆的震动强度")]
+        public float pickBeanHapticAmp = 0.32f;
+        [Tooltip("挑中一颗坏豆的震动时长（秒）")]
+        public float pickBeanHapticLen = 0.06f;
+        [Range(0f, 1f), Tooltip("倒豆入桶的震动强度")]
+        public float pourHapticAmp = 0.5f;
+        [Tooltip("倒豆入桶的震动时长（秒）")]
+        public float pourHapticLen = 0.12f;
+
         GameObject bucketPile;      // 倒进桶里的那堆（PourBeansInto 里记下）
         bool soakSwapped;
         bool pourRefsTried;
@@ -506,7 +522,7 @@ namespace Tofu
             var faucet = got ? hoverCol.GetComponentInParent<Faucet>() : null;
             if (faucet != null)
             {
-                if (ActDown()) faucet.Toggle();
+                if (ActDown()) { faucet.Toggle(); Haptic(faucetHapticAmp, faucetHapticLen); }
                 else Prompt = faucet.running ? "左键　关上水龙头" : "左键　拧开水龙头";
                 return;
             }
@@ -584,6 +600,28 @@ namespace Tofu
         bool ActDown() { return actDownNow; }
         bool ActHeld() { return actHeldNow; }
         bool GripDown() { return gripDownNow; }
+
+        // ---- 震动：只给「不经过 XRI 抓取」的动作补 ----
+        // 抓取 / 松手 / 手碰物体 由手柄上的 XR Direct Interactor 自己震，这里绝不介入，避免震两下
+        Transform HapticHand()
+        {
+            if (!HandMode) return null;
+            if (activeSide == 0) return vrHandLeft;
+            if (activeSide == 1) return vrHandRight;
+            return null;
+        }
+
+        void Haptic(float amplitude, float duration)
+        {
+            Haptic(null, amplitude, duration);
+        }
+
+        /// <summary>hand 传 null 就用当前正在操作的那只手。</summary>
+        void Haptic(Transform hand, float amplitude, float duration)
+        {
+            if (!hapticEnabled) return;
+            Haptics.Pulse(hand != null ? hand : HapticHand(), amplitude, duration);
+        }
 
         void Primary(bool emptyHand, ref Holdable slot, Transform hand,
                      Holdable hoverHold, LiquidContainer hoverLiquid, Scoop hoverScoop)
