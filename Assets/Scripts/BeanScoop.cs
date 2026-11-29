@@ -23,8 +23,25 @@ namespace Tofu
         [Tooltip("累计舀几次，桶里才减少一层（和“勺子几次装满”是两件事）")]
         public int scoopsPerLayer = 2;
 
+        [Header("VR 触碰舀豆：勺子上的检测点碰到豆层，整层消失")]
+        [Tooltip("勾上＝允许“勺子碰到豆子就整层消失”；不勾只有 PC 左键那套")]
+        public bool touchScoop = true;
+        [Tooltip("勺子上的检测点；留空自动取子物体 ladle 的包围盒中心")]
+        public Transform touchPoint;
+        [Tooltip("判定半径（米）：检测点到豆层包围盒的距离小于它就算碰到")]
+        public float touchRadius = 0.05f;
+        [Tooltip("检测间隔（秒），0.05 = 每秒 20 次")]
+        public float touchInterval = 0.05f;
+        [Tooltip("只在这些工序生效（0 起算：3 = 磨浆）；清空数组＝不限")]
+        public int[] onlySteps = new int[] { 3 };
+        [Tooltip("必须被手拿起来才检测，放在桶边不会误触")]
+        public bool touchNeedsHold = true;
+
         int scooped;
         int sinceLayer;
+        float nextTouchCheck;
+        Holdable hold;
+        Transform ladleAuto;
 
         public bool HasBeans { get { return scooped >= scoopsToFill; } }
 
@@ -47,6 +64,7 @@ namespace Tofu
 
         void Awake()
         {
+            hold = GetComponent<Holdable>();
             if (beansOnLadle != null) beansOnLadle.SetActive(false);
         }
 
