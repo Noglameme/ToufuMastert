@@ -22,13 +22,26 @@ namespace Tofu
             return t != null ? t : base.GetAttachTransform(interactor);
         }
 
+        /// <summary>
+        /// 同上：root 永远是 XR Rig，要沿父链找 left / right。
+        /// </summary>
+        static bool IsLeftHand(Transform t)
+        {
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                string n = p.name.ToLower();
+                if (n.Contains("left")) return true;
+                if (n.Contains("right")) return false;
+            }
+            return false;
+        }
+
         Transform Pick(IXRInteractor interactor)
         {
-            if (interactor == null) return null;
+            if (interactor == null || interactor.transform == null) return null;
 
-            // 交互器的根节点名：XR Rig 下的 Left Controller / Right Controller
-            string n = interactor.transform.root.name.ToLower();
-            return n.Contains("left") ? leftAttach : rightAttach;
+            // 交互器所在的控制器：XR Rig → XR Origin → Camera Offset → Left/Right Controller
+            return IsLeftHand(interactor.transform) ? leftAttach : rightAttach;
         }
     }
 }

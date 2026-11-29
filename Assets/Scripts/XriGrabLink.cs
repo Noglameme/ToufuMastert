@@ -37,14 +37,30 @@ namespace Tofu
             return interactor;
         }
 
+        /// <summary>
+        /// 判断是左手还是右手。
+        /// 注意：不能看 transform.root —— 交互器在 XR Rig 下面，root 永远是 "XR Rig"，
+        /// 那样会一律判成右手。必须沿父链往上找名字里带 left / right 的那一级：
+        /// XR Rig → XR Origin (XR Rig) → Camera Offset → Left Controller → Left Direct Interactor
+        /// </summary>
+        static bool IsLeftHand(Transform t)
+        {
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                string n = p.name.ToLower();
+                if (n.Contains("left")) return true;
+                if (n.Contains("right")) return false;
+            }
+            return false;
+        }
+
         void OnGrab(SelectEnterEventArgs args)
         {
             int s = side;
             if (s < 0)
             {
                 var t = args.interactorObject != null ? args.interactorObject.transform : null;
-                string n = t != null ? t.root.name.ToLower() : "";
-                s = n.Contains("left") ? 0 : 1;
+                s = (t != null && IsLeftHand(t)) ? 0 : 1;
             }
 
             if (hold != null) hold.MarkHeld();
