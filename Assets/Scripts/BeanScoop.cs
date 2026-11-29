@@ -114,5 +114,88 @@ namespace Tofu
             sinceLayer = 0;
             if (beansOnLadle != null) beansOnLadle.SetActive(false);
         }
+
+        // ---------------- VR 触碰舀豆 ----------------
+        // 每 touchInterval 秒查一次：勺子上的检测点如果碰到某一层的包围盒，就把那一层吃掉。
+        // 一轮最多吃一层；而且吃完后 HasBeans = true，会一直拦住，直到把豆子倒进磨眼。
+        void Update()
+        {
+            if (!touchScoop) return;
+            if (Time.unscaledTime < nextTouchCheck) return;
+            nextTouchCheck = Time.unscaledTime + Mathf.Max(0.01f, touchInterval);
+
+            if (touchNeedsHold)
+            {
+                if (hold == null) hold = GetComponent<Holdable>();
+                if (hold == null || !hold.IsHeld) return;
+            }
+
+            if (onlySteps != null && onlySteps.Length > 0)
+            {
+                var pm = ProcessManager.I;
+                if (pm == null || pm.Finished) return;
+                bool ok = false;
+                for (int i = 0; i < onlySteps.Length; i++)
+                    if (pm.Index == onlySteps[i]) { ok = true; break; }
+                if (!ok) return;
+            }
+
+            if (HasBeans) return;
+
+            Vector3 p = TouchWorldPoint();
+            float r = Mathf.Max(0.001f, touchRadius);
+            float r2 = r * r;
+
+            // 从最上面一层往下找第一个碰到的
+            for (int i = layers.Length - 1; i >= 0; i--)
+            {
+                var L = layers[i];
+                if (L == null || !L.gameObject.activeInHierarchy) continue;
+                if (BoundsOf(L).SqrDistance(p) <= r2)
+                {
+                    ScoopLayerInVR(i);
+                    return;
+                }
+            }
+        }
+
+        Vector3 TouchWorldPoint()
+        {
+            if (touchPoint != null) return touchPoint.position;
+
+            if (ladleAuto == null)
+            {
+                foreach (var t in GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name.ToLower().Contains("ladle")) { ladleAuto = t; break; }
+                }
+            }
+            if (ladleAuto != null) return BoundsOf(ladleAuto).center;
+            return transform.position;
+        }
+
+        void ScoopLayerInVR(int index)
+        {
+            if (index < 0 || index >= layers.Length) return;
+            var L = layers[index];
+            if (L == null) return;
+
+            L.gameObject.SetActive(false);          // 整层消失
+            sinceLayer = 0;
+            scooped = Mathf.Max(scooped, Mathf.Max(1, scoopsToFill));   // 勺上算满了
+            if (beansOnLadle != null) beansOnLadle.SetActive(true);     // 勺上出现豆子
+
+            Debug.Log("[Tofu] VR 舀豆：勺子碰到第 " + (index + 1) + " 层，整层消失，勺上出现豆子");
+        }
+
+        /// <summary>几个物体合起来的世界包围盒（和 FilterStation 同一套算法）。</summary>
+        public static Bounds BoundsOf(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return new Bounds(t.position, Vector3.zero);
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            return b;
+        }
     }
 }
