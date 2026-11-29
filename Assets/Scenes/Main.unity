@@ -2889,6 +2889,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 262981359}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &280170977
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 280170978}
+  - component: {fileID: 280170979}
+  m_Layer: 0
+  m_Name: "\u78E8\u76D8\u5012\u8C46\u533A"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &280170978
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280170977}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.414822, y: 2.2069175, z: 0.17313719}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1442673746}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &280170979
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280170977}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.46729785, y: 0.17395622, z: 0.46196163}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &309381601
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11150,6 +11203,7 @@ Transform:
   - {fileID: 2075572634}
   - {fileID: 1797786401}
   - {fileID: 87404000}
+  - {fileID: 280170978}
   m_Father: {fileID: 139215087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1442673747
@@ -11540,6 +11594,11 @@ MonoBehaviour:
   touchInterval: 0.05
   onlySteps: 03000000
   touchNeedsHold: 1
+  touchCountsAsScoop: 1
+  millPourZone: {fileID: 280170979}
+  autoPourIntoMill: 1
+  pourHapticAmp: 0.35
+  pourHapticLen: 0.08
 --- !u!114 &1484015496
 MonoBehaviour:
   m_ObjectHideFlags: 0
