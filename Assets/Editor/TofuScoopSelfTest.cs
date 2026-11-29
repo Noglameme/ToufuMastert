@@ -76,15 +76,18 @@ namespace Tofu.EditorTools
 
                 if (top >= 0 && scoop.touchPoint != null)
                 {
-                    Bounds b = BeanScoop.BoundsOf(scoop.layers[top]);
-                    Vector3 delta = b.center - scoop.touchPoint.position;
-                    scoop.transform.position += delta;
-                    yield return null;
+                    // —— 第一勺：默认两勺一层，所以只装满勺子，不少层 ——
+                    scoop.transform.position += BeanScoop.BoundsOf(scoop.layers[top]).center - scoop.touchPoint.position;
+                    yield return new WaitForSecondsRealtime(0.4f);
 
-                    float t = 0f;
-                    while (t < 0.5f) { t += Time.unscaledDeltaTime; yield return null; }
+                    Check("第一勺：勺子装满", scoop.HasBeans, "HasBeans=" + scoop.HasBeans);
+                    Check("第一勺：豆层还在", scoop.LayersLeft == 8, "LayersLeft=" + scoop.LayersLeft);
 
-                    Check("最上层整层消失", !scoop.layers[top].gameObject.activeSelf,
+                    // 倒掉勺上的豆子，再碰一次 —— 第二勺就该少一层
+                    scoop.Clear();
+                    yield return new WaitForSecondsRealtime(0.5f);
+
+                    Check("第二勺：整层消失", !scoop.layers[top].gameObject.activeSelf,
                         "第 " + (top + 1) + " 层 activeSelf=" + scoop.layers[top].gameObject.activeSelf);
                     Check("剩 7 层", scoop.LayersLeft == 7, "LayersLeft=" + scoop.LayersLeft);
                     Check("勺上出现豆子", scoop.beansOnLadle != null && scoop.beansOnLadle.activeSelf,
