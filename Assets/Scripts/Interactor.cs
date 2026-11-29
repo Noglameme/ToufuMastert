@@ -644,6 +644,63 @@ namespace Tofu
             return side == 0 ? heldLeft : heldRight;
         }
 
+        /// <summary>第一次用到时按名字自动找点 / 区域，省得 Inspector 漏拖。</summary>
+        void EnsurePourRefs(Holdable basket)
+        {
+            if (pourRefsTried) return;
+            pourRefsTried = true;
+
+            if (beanPourPoint == null)
+            {
+                var point = BeanPourPointOf(basket);
+                if (point != null) beanPourPoint = point;
+            }
+
+            if (beanPourZone == null)
+            {
+                foreach (var t in FindObjectsOfType<Transform>(true))
+                {
+                    if (!t.name.StartsWith("水桶A")) continue;
+                    foreach (var c in t.GetComponentsInChildren<Collider>(true))
+                    {
+                        if (!c.name.Contains("倒豆")) continue;
+                        beanPourZone = c;
+                        break;
+                    }
+                    if (beanPourZone != null) break;
+                }
+            }
+
+            if (beanPourPoint == null || beanPourZone == null)
+                Debug.LogWarning("[Tofu] 倒豆点或倒豆区没找到，第 0 步倒豆会失效");
+        }
+
+        /// <summary>簸箕上的倒豆点。</summary>
+        Transform BeanPourPointOf(Holdable basket)
+        {
+            if (beanPourPoint != null) return beanPourPoint;
+            if (basket == null) return null;
+            foreach (var t in basket.GetComponentsInChildren<Transform>(true))
+                if (t.name.Contains("倒豆点")) return t;
+            return null;
+        }
+
+        /// <summary>点是否在区域内：用 Collider.ClosestPoint，触发器同样有效，不依赖物理事件。</summary>
+        bool BeanPourZoneHolds(Transform point, Collider zone)
+        {
+            Vector3 p = point.position;
+            return (zone.ClosestPoint(p) - p).sqrMagnitude < 0.000001f;
+        }
+
+        /// <summary>区域挂在哪个桶下面，就往哪个桶里倒。</summary>
+        Transform BucketOf(Collider zone)
+        {
+            if (zone == null) return null;
+            for (var t = zone.transform; t != null; t = t.parent)
+                if (t.name.StartsWith("水桶")) return t;
+            return zone.transform;
+        }
+
         /// <summary>把桌上的豆堆搬进桶里：挂到桶下面、缩到桶口以内。</summary>
         void PourBeansInto(Transform bucket)
         {
