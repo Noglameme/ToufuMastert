@@ -148,9 +148,7 @@ namespace Tofu.EditorTools
                 }
             }
 
-            Debug.Log("[自检] 结束：通过 " + pass + "，失败 " + fail);
-            yield return new WaitForSeconds(1.0f);
-            EditorApplication.isPlaying = false;   // 退出 Play，临时改动丢弃
+            Debug.Log("[自检] 结束：通过 " + pass + "，失败 " + fail + "（看完日志再手动退出 Play 模式）");
         }
     }
 }
