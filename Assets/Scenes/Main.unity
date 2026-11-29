@@ -8283,6 +8283,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4daad1ff9e9163e47be71192b792f553, type: 3}
+--- !u!1 &1111623365
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1111623366}
+  m_Layer: 0
+  m_Name: "\u8200\u8C46\u68C0\u6D4B\u70B9"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1111623366
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1111623365}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.13999999, y: 0.051799893, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1484015493}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1113272907 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 159a52f8240a14742b2b795f7da395ee,
@@ -11459,6 +11490,7 @@ Transform:
   - {fileID: 818125603}
   - {fileID: 1247694123}
   - {fileID: 1540499659}
+  - {fileID: 1111623366}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1484015494
@@ -11502,6 +11534,12 @@ MonoBehaviour:
   scoopsToFill: 1
   layersPerScoop: 1
   scoopsPerLayer: 2
+  touchScoop: 1
+  touchPoint: {fileID: 1111623366}
+  touchRadius: 0.05
+  touchInterval: 0.05
+  onlySteps: 03000000
+  touchNeedsHold: 1
 --- !u!114 &1484015496
 MonoBehaviour:
   m_ObjectHideFlags: 0
