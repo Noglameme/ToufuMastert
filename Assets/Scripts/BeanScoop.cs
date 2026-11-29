@@ -38,6 +38,9 @@ namespace Tofu
         [Tooltip("必须被手拿起来才检测，放在桶边不会误触")]
         public bool touchNeedsHold = true;
 
+        [Tooltip("勾上＝VR 触碰按 PC 的舀勺次数算（默认两勺少一层，改 scoopsPerLayer）；不勾＝碰一下少一层")]
+        public bool touchCountsAsScoop = true;
+
         [Header("VR 触碰倒豆进磨眼：勺子碰到磨盘上的豆子，豆子进磨眼")]
         [Tooltip("磨盘上方的倒豆区（用触发器碰撞体），勺子检测点进去就倒豆")]
         public Collider millPourZone;
@@ -171,7 +174,15 @@ namespace Tofu
                 if (L == null || !L.gameObject.activeInHierarchy) continue;
                 if (BoundsOf(L).SqrDistance(p) <= r2)
                 {
-                    ScoopLayerInVR(i);
+                    if (touchCountsAsScoop)
+                    {
+                        Scoop();   // 和 PC 同一套：每 scoopsPerLayer 勺少一层
+                        Debug.Log("[Tofu] VR 舀豆：第 " + sinceLayer + "/" + Mathf.Max(1, scoopsPerLayer) + " 勺　剩余 " + LayersLeft + " 层");
+                    }
+                    else
+                    {
+                        ScoopLayerInVR(i);   // 旧行为：碰一下整层消失
+                    }
                     return;
                 }
             }
