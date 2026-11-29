@@ -1,0 +1,39 @@
+# 让 git 按类型处理换行与合并
+# Unity 的 YAML 资产本身是 LF，C# 脚本是 CRLF（Visual Studio 默认）
+
+*.unity          text eol=lf
+*.prefab         text eol=lf
+*.asset          text eol=lf
+*.mat            text eol=lf
+*.anim           text eol=lf
+*.controller     text eol=lf
+*.overrideController text eol=lf
+*.meta           text eol=lf
+*.shadergraph    text eol=lf
+*.shadersubgraph text eol=lf
+*.inputactions   text eol=lf
+
+*.cs             text eol=crlf
+*.shader         text eol=crlf
+*.cginc          text eol=crlf
+
+# 二进制资源：不做换行转换，也不做文本 diff
+*.fbx            binary
+*.FBX            binary
+*.png            binary
+*.jpg            binary
+*.jpeg           binary
+*.psd            binary
+*.tga            binary
+*.exr            binary
+*.hdr            binary
+*.ttf            binary
+*.otf            binary
+*.wav            binary
+*.mp3            binary
+*.ogg            binary
+*.mp4            binary
+*.dll            binary
+*.so             binary
+*.bundle         binary
+*.unitypackage   binary

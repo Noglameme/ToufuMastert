@@ -1,0 +1,179 @@
+using UnityEngine;
+
+namespace Tofu
+{
+    /// <summary>
+    /// 演示的十道工序状态机。
+    /// 每道工序只有一个"完成度"（0-1），满了就进入下一步。
+    /// 每道工序都有一个当前目标物体：看着它、按住左键，进度就往前走。
+    /// </summary>
+    public class ProcessManager : MonoBehaviour
+    {
+        public static ProcessManager I;
+
+        public string[] stepNames =
+        {
+            "选豆", "洗豆注水", "浸泡", "磨浆", "过滤",
+            "煮浆", "点卤", "蹲脑", "压榨", "脱模"
+        };
+
+        [Tooltip("测试用倍速：进度条按这个倍数走，正式版设为 1")]
+        public float speed = 3f;
+
+        // 时间预算（秒），与策划案表 4 一致
+        public float[] stepSeconds = { 30f, 40f, 10f, 70f, 50f, 80f, 60f, 25f, 45f, 30f };
+
+        // 进度条满了以后给的一句话
+        public string[] stepDone =
+        {
+            "豆子挑干净了，可以下水", "水位够了，泡一夜", "一夜过去，豆子泡开了",
+            "浆磨够了，可以滤", "浆滤净了，可以煮", "煮透了，可以点卤",
+            "卤水点住了，静置", "豆花凝住了，可以入模", "压到位了，可以脱模", "一块豆腐，成了"
+        };
+
+        // 提示条（一句话，20 字内）
+        public string[] stepHint =
+        {
+            "左键点掉坏豆，点一颗少一颗", "簸箕端起来了，对着水桶按左键倒进去；倒完去拧水龙头接水", "等一下，一夜就过去了",
+            "对着石磨按住左键，磨盘自己转", "连点左键挤压纱布", "按住左键守着火，等它滚起来",
+            "拿起卤水壶，对着锅按住左键淋", "什么都别做，等它凝住",
+            "连点左键压板，把水压出来", "左键掀纱布，切一刀"
+        };
+
+        // 秘籍：这一道怎么做
+        public string[] stepHow =
+        {
+            "簸箕里是干黄豆。看着簸箕按住左键，坏豆会一颗颗被挑出去；挑多挑少都能过，挑干净了后面整齐些。",
+            "把簸箕里的豆子对着水桶按左键倒进去。倒完去拧水龙头：对准龙头按左键开关，水面到内壁刻度线就算够，水多水少都不影响成败。",
+            "浸泡是真实的一夜。这里用黑场加一行字带过，十来秒就过去了。",
+            "石磨是这场的重头。按住左键画圈，磨盘跟着转；豆子在磨眼里，一圈少一小把，浆顺着磨缝流到桶里。",
+            "把磨好的浆倒进纱布袋，按住左键反复挤压。豆浆由浑变清，豆渣留在袋里。",
+            "生豆浆含皂苷，八十多度会冒大量泡沫，那是假沸。要真的滚开并保持一会儿才算熟。",
+            "豆浆降到八十度上下，分几次淋入卤水，一边淋一边搅。看到细小的絮状物出现就停手。",
+            "点完卤什么都不做，静置一会儿，蛋白质自己会连成豆花。",
+            "豆花舀进铺了纱布的模具，包好、盖板，按住右键压下去，水从缝里流出来。",
+            "掀开纱布，切一刀，看看断面——到这儿这一锅就算走完了。"
+        };
+
+        // 秘籍：为什么这么做
+        public string[] stepScience =
+        {
+            "黄豆里混着瘪豆和虫眼豆，它们出浆少、颜色也暗。古人靠手挑，一簸箕一簸箕地筛。",
+            "干豆吸水会胀到两倍大。水不够，豆子吸不满，磨出来就粗。",
+            "泡豆是让蛋白质吸水软化，磨的时候才容易被磨细。夏天短、冬天长，古法看的是豆子捏得开不开。",
+            "石磨靠上下两扇磨盘的磨齿把豆子碾碎。转速太快会发热，反而把蛋白质烫坏；慢而匀才是对的。",
+            "豆浆里混着豆渣，喝起来会涩。纱布越细、挤得越净，豆浆越滑。",
+            "皂苷遇热起泡，泡沫把热气盖住，看着像开了其实只有八十多度。没煮透的豆浆会让人闹肚子。",
+            "卤水里的钙镁离子会把蛋白质拉在一起，形成网状的凝块。点多了网太密，口感偏老；点少了网太松，不成形。",
+            "凝块长大需要时间，搅动会把刚连起来的网打散，所以要静置。",
+            "压榨是把凝块之间的水挤出去。压得越久越紧实，压得短就嫩。",
+            "刚做好的豆腐断面细腻、有光。切面能看出压得匀不匀。"
+        };
+
+        // 当前工序的目标物体名（在场景里按名字查找）
+        public string[] targetNames =
+        {
+            "簸箕", "水桶A", "水桶A", "磨盘转轴", "纱布台",
+            "铁锅", "卤水壶", "模具", "压板", "豆腐"
+        };
+
+        public int Index { get; private set; }
+        /// <summary>当前工序内部的小步序号，0 起算；换工序时归零</summary>
+        public int SubIndex { get; private set; }
+        /// <summary>由玩家身上的 Interactor 控制：勾上后在 Console 打小步变化</summary>
+        public static bool DebugSub = false;
+
+        /// <summary>由交互脚本设置：这道工序进行到第几个小步了</summary>
+        public void SetSub(int sub)
+        {
+            if (SubIndex == sub) return;
+            int from = SubIndex;
+            SubIndex = sub;
+            if (DebugSub)
+                Debug.Log("[Tofu] 第 " + (Index + 1) + " 步　小步 " + from + " → " + sub);
+        }
+        public float Progress { get; private set; }
+        public bool Finished { get { return Index >= stepNames.Length; } }
+        public Transform CurrentTarget { get; private set; }
+        public string CurrentDoneText { get { return Finished ? "演示结束，可以重播" : stepDone[Index]; } }
+
+        void Awake()
+        {
+            I = this;
+        }
+
+        void Start()
+        {
+            ResolveTarget();
+        }
+
+        void ResolveTarget()
+        {
+            CurrentTarget = null;
+            if (Finished) return;
+            // 优先按 Interactable 组件找（Inspector 里能看见），找不到再退回按名字找
+            var it = Tofu.Interactable.FindForStep(Index);
+            if (it != null) { CurrentTarget = it.transform; return; }
+
+            string n = targetNames[Index];
+            if (string.IsNullOrEmpty(n)) { CurrentTarget = null; return; }   // 空名字 = 这一步自动走
+            GameObject go = GameObject.Find(n);
+            if (go != null) CurrentTarget = go.transform;
+            else Debug.LogWarning("[Tofu] 第 " + (Index + 1) + " 步找不到目标物：" + n);
+        }
+
+        public float StepDuration
+        {
+            get { return Finished ? 1f : Mathf.Max(1f, stepSeconds[Index]); }
+        }
+
+        /// <summary>推进当前工序的完成度。delta 为 0-1 的比例增量。</summary>
+        public void AddProgress(float delta)
+        {
+            if (Finished || delta <= 0f) return;
+            Progress += delta * Mathf.Max(0.1f, speed);
+            if (Progress >= 1f)
+            {
+                Progress = 1f;
+                Advance();
+            }
+        }
+
+        /// <summary>离散事件用（点一下、倒一次）：不受测试倍速影响。</summary>
+        public void AddFixed(float delta)
+        {
+            if (Finished || delta <= 0f) return;
+            Progress += delta;
+            if (Progress >= 1f)
+            {
+                Progress = 1f;
+                Advance();
+            }
+        }
+
+        void Update()
+        {
+            // 测试时按 = 切换 1 / 2 / 3 / 6 倍速
+            if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus))
+            {
+                speed = speed >= 6f ? 1f : speed * 2f;
+                Debug.Log("[Tofu] 进度倍速 = " + speed + "x");
+            }
+        }
+
+        void Advance()
+        {
+            Index++;
+            Progress = 0f;
+            SubIndex = 0;
+            ResolveTarget();
+        }
+
+        public void Restart()
+        {
+            Index = 0;
+            Progress = 0f;
+            ResolveTarget();
+        }
+    }
+}
