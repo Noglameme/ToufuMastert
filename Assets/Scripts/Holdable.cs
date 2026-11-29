@@ -98,6 +98,18 @@ namespace Tofu
             }
         }
 
+        /// <summary>XRI 抓起时调用：只记状态，不重设父子、不碰物理。</summary>
+        public void MarkHeld()
+        {
+            IsHeld = true;
+        }
+
+        /// <summary>XRI 松手时调用：只记状态。</summary>
+        public void MarkReleased()
+        {
+            IsHeld = false;
+        }
+
         /// <summary>把物体抬到地面之上，免得落下瞬间插进地板被弹飞</summary>
         void SnapToGround()
         {
