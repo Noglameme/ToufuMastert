@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 
 namespace Tofu
 {
@@ -37,11 +38,22 @@ namespace Tofu
         [Tooltip("必须被手拿起来才检测，放在桶边不会误触")]
         public bool touchNeedsHold = true;
 
+        [Header("VR 触碰倒豆进磨眼：勺子碰到磨盘上的豆子，豆子进磨眼")]
+        [Tooltip("磨盘上方的倒豆区（用触发器碰撞体），勺子检测点进去就倒豆")]
+        public Collider millPourZone;
+        [Tooltip("勾上＝碰到就自动倒，不用按扳机；不勾只有 PC 对着磨盘按左键那套")]
+        public bool autoPourIntoMill = true;
+        [Tooltip("倒豆时的震动强度（0–1）")]
+        public float pourHapticAmp = 0.35f;
+        [Tooltip("倒豆时的震动时长（秒）")]
+        public float pourHapticLen = 0.08f;
+
         int scooped;
         int sinceLayer;
         float nextTouchCheck;
         Holdable hold;
         Transform ladleAuto;
+        MillGrinder millCache;
 
         public bool HasBeans { get { return scooped >= scoopsToFill; } }
 
