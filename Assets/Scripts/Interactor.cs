@@ -53,6 +53,7 @@ namespace Tofu
         GameObject bucketPile;      // 倒进桶里的那堆（PourBeansInto 里记下）
         bool soakSwapped;
         bool pourRefsTried;
+        float pourRefsRetryAt;
         int beansLeftNow;
 
         Camera cam;
@@ -648,7 +649,7 @@ namespace Tofu
         void EnsurePourRefs(Holdable basket)
         {
             if (pourRefsTried) return;
-            pourRefsTried = true;
+            if (Time.unscaledTime < pourRefsRetryAt) return;
 
             if (beanPourPoint == null)
             {
@@ -672,7 +673,14 @@ namespace Tofu
             }
 
             if (beanPourPoint == null || beanPourZone == null)
+            {
                 Debug.LogWarning("[Tofu] 倒豆点或倒豆区没找到，第 0 步倒豆会失效");
+                pourRefsRetryAt = Time.unscaledTime + 1f;   // 还没建好就每秒再找一次
+            }
+            else
+            {
+                pourRefsTried = true;
+            }
         }
 
         /// <summary>簸箕上的倒豆点。</summary>
