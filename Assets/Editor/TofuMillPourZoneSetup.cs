@@ -72,12 +72,5 @@ namespace Tofu.EditorTools
         }
 
         static Bounds BoundsOf(Transform t)
-        {
-            var rs = t.GetComponentsInChildren<Renderer>(true);
-            if (rs.Length == 0) return new Bounds(t.position, Vector3.zero);
-            Bounds b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
-            return b;
-        }
     }
 }
