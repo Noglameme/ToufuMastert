@@ -7760,6 +7760,13 @@ MonoBehaviour:
   soakSwapAfterStep: 2
   beanPourPoint: {fileID: 1795105424}
   beanPourZone: {fileID: 1611135001}
+  hapticEnabled: 1
+  faucetHapticAmp: 0.45
+  faucetHapticLen: 0.08
+  pickBeanHapticAmp: 0.32
+  pickBeanHapticLen: 0.06
+  pourHapticAmp: 0.5
+  pourHapticLen: 0.12
   debugSub: 1
 --- !u!114 &1029493044
 MonoBehaviour:
@@ -12994,9 +13001,10 @@ GameObject:
   - component: {fileID: 1640944504}
   - component: {fileID: 1640944506}
   - component: {fileID: 1640944505}
-  - component: {fileID: 1640944508}
-  - component: {fileID: 1640944507}
   - component: {fileID: 1640944509}
+  - component: {fileID: 1640944512}
+  - component: {fileID: 1640944511}
+  - component: {fileID: 1640944510}
   m_Layer: 0
   m_Name: "\u6C34\u6876A"
   m_TagString: Untagged
@@ -13286,50 +13294,6 @@ MonoBehaviour:
   m_StartingSingleGrabTransformers: []
   m_StartingMultipleGrabTransformers: []
   m_AddDefaultGrabTransformers: 1
---- !u!65 &1640944507
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1640944497}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.4615445, y: 0.1282151, z: 0.47070217}
-  m_Center: {x: 0, y: 0.06227033, z: -0.00091576576}
---- !u!136 &1640944508
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1640944497}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.2545817
-  m_Height: 0.5730319
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.31421554, z: -0.003663063}
 --- !u!65 &1640944509
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -13349,8 +13313,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.5219834, y: 0.21978909, z: 0.54029834}
-  m_Center: {x: -0.00091564655, y: 0.4871739, z: -0.00091582537}
+  m_Size: {x: 0.05243945, y: 0.5981086, z: 0.41637254}
+  m_Center: {x: 0.23885643, y: 0.29801413, z: -0.0031086206}
+--- !u!65 &1640944510
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640944497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.44612038, y: 0.5959234, z: 0.049379826}
+  m_Center: {x: 0.00016969442, y: 0.29758406, z: -0.2346313}
+--- !u!65 &1640944511
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640944497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.45092583, y: 0.5907297, z: 0.05171287}
+  m_Center: {x: 0.0011405945, y: 0.29343992, z: 0.23183447}
+--- !u!65 &1640944512
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640944497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.049619198, y: 0.6020133, z: 0.41719282}
+  m_Center: {x: -0.24944198, y: 0.29392263, z: -0.0021927953}
 --- !u!1 &1646230863 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5599977189923085405, guid: 52de52c7b8f18d14e8235b68aa957a3e,
