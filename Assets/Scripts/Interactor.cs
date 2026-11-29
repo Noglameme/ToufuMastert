@@ -509,6 +509,8 @@ namespace Tofu
                     {
                         PourBeansInto(BucketOf(pourZone));
                         pm.AddFixed(1f - pm.Progress);
+                        // 震拿簸箕的那只手（按住扳机的可能是另一只）
+                        Haptic(HeldTool == heldRight ? vrHandRight : vrHandLeft, pourHapticAmp, pourHapticLen);
                         Prompt = "";
                     }
                     else
@@ -573,6 +575,7 @@ namespace Tofu
                 if (bean != null)
                 {
                     bean.Pick();
+                    Haptic(pickBeanHapticAmp, pickBeanHapticLen);
                     return;
                 }
             }
