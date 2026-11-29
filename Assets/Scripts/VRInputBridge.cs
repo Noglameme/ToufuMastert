@@ -16,14 +16,14 @@ namespace Tofu
     {
         public static VRInputBridge I;
 
-        [Header("右侧手柄：抓 / 放（建议绑 XRI RightHand Interaction / Select）")]
+        [Header("左右手柄：侧键 = 抓 / 放，扳机 = 互动")]
         [Tooltip("左手侧键：抓 / 放")]
         public InputActionProperty leftGrip;
         [Tooltip("右手侧键：抓 / 放")]
         public InputActionProperty rightGrip;
-        [Tooltip("左手 X 键：互动")]
+        [Tooltip("左手扳机：互动")]
         public InputActionProperty leftAct;
-        [Tooltip("右手 A 键：互动")]
+        [Tooltip("右手扳机：互动")]
         public InputActionProperty rightAct;
 
         public bool logInput = false;
@@ -60,8 +60,8 @@ namespace Tofu
             if (!logInput) return;
             if (GripLeftDown) Debug.Log("[VR] 左手 侧键");
             if (GripRightDown) Debug.Log("[VR] 右手 侧键");
-            if (ActLeftDown) Debug.Log("[VR] 左手 X");
-            if (ActRightDown) Debug.Log("[VR] 右手 A");
+            if (ActLeftDown) Debug.Log("[VR] 左手 扳机");
+            if (ActRightDown) Debug.Log("[VR] 右手 扳机");
         }
     }
 }
