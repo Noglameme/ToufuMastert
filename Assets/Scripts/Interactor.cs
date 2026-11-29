@@ -306,6 +306,18 @@ namespace Tofu
                 pm.AddFixed(1f);
             bool onTarget = hoverIt != null && pm != null && !pm.Finished && hoverIt.ServesStep(pm.Index);
 
+            // 输入探针：每次扳机 / 侧键都记一行。头显里按了没反应时，看这行定位是哪一环断了
+            if (debugInput && (actDownNow || gripDownNow))
+            {
+                Debug.Log("[输入] " + (actDownNow ? "扳机" : "侧键")
+                    + " 手=" + (activeSide == 0 ? "左" : activeSide == 1 ? "右" : "PC")
+                    + " 模式=" + (handMode ? "VR" : "PC")
+                    + " 摸到=" + (hoverCol == null ? "无" : hoverCol.name)
+                    + " 拿着=" + (HeldTool == null ? "空手" : HeldTool.label)
+                    + " 工序=" + (pm == null ? "-" : pm.Index.ToString())
+                    + " 上一帧提示=" + (promptText == null ? "" : promptText));
+            }
+
                         // 浸泡结束（进入磨浆）时，把桶里的干豆换成泡发豆
             if (pm != null && !soakSwapped && pm.Index > soakSwapAfterStep && bucketPile != null)
             {
@@ -317,7 +329,7 @@ namespace Tofu
             if (pm != null && pm.Index == 0)
             {
                 if (beansLeftNow > 0) pm.SetSub(0);
-                else if (heldLeft == null || heldLeft.label != "簸箕") pm.SetSub(1);
+                else if (!Holding("簸箕")) pm.SetSub(1);
                 else pm.SetSub(2);
             }
 
@@ -347,8 +359,8 @@ namespace Tofu
             {
                 Prompt = pm.SubIndex == 0 ? "先把架子架在铁锅上" : "把簸箕B 架到架子上";
             }
-                var scoopTool = heldLeft != null ? heldLeft.GetComponent<BeanScoop>() : null;
-                var milkSpoon = heldLeft != null ? heldLeft.GetComponent<LiquidScoop>() : null;
+            var scoopTool = HeldComp<BeanScoop>();
+            var milkSpoon = HeldComp<LiquidScoop>();
             // ---- 倒豆进磨眼：拿着满勺，对着石磨按左键 ----
             var mill = FindObjectOfType<MillGrinder>();
             if (scoopTool != null && got && mill != null && scoopTool.HasBeans)
@@ -455,7 +467,7 @@ namespace Tofu
             }
             
             // ---- 倒豆入桶：手上拿着簸箕，看着水桶按左键 ----
-            if (heldLeft != null && heldLeft.label == "簸箕" && got && pm != null && pm.Index == 0)
+            if (Holding("簸箕") && got && pm != null && pm.Index == 0)
             {
                 string hn = hoverCol.name;
                 if (hn.StartsWith("水桶A") || hn.StartsWith("水桶B"))
