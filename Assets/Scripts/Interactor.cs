@@ -34,6 +34,8 @@ namespace Tofu
         public bool debugAim = false;
         [Tooltip("勾上后按 ] 键可以把当前工序直接填满，用来跳步测试")]
         public bool debugSkipStep = false;
+        [Tooltip("勾上＝拿放交给 XRI 的 XRGrabInteractable，代码里的 E 键抓取失效")]
+        public bool grabByXRI = true;
         [Tooltip("泡发后的豆子：把场景里的实例拖进来，运行时会自动隐藏，浸泡结束时替换桶里的干豆")]
         public GameObject soakedPileTemplate;
 
