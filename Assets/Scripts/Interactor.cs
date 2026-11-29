@@ -502,8 +502,8 @@ namespace Tofu
                 }
             }
 
-            // ---- 拿 / 放：E 键切换，只有一只手 ----
-            if (GripDown())
+            // ---- 拿 / 放：用 XRI 时这段不执行（由 XriGrabLink 回填 heldLeft/heldRight）----
+            if (!grabByXRI && GripDown())
             {
                 if (heldLeft != null) Drop(ref heldLeft);
                 else Primary(true, ref heldLeft, handLeft, hoverHold, hoverLiquid, hoverScoop);
@@ -572,6 +572,18 @@ namespace Tofu
             if (slot == null) return;
             slot.Drop(cam.transform.forward * 0.4f);
             slot = null;
+        }
+
+        /// <summary>XRI 抓取/松手时回填左右手，side：0=左，1=右。</summary>
+        public void SetHeld(int side, Holdable h)
+        {
+            if (side == 0) heldLeft = h;
+            else heldRight = h;
+        }
+
+        public Holdable GetHeld(int side)
+        {
+            return side == 0 ? heldLeft : heldRight;
         }
 
         /// <summary>把桌上的豆堆搬进桶里：挂到桶下面、缩到桶口以内。</summary>
