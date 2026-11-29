@@ -12477,6 +12477,7 @@ GameObject:
   - component: {fileID: 1640944505}
   - component: {fileID: 1640944508}
   - component: {fileID: 1640944507}
+  - component: {fileID: 1640944509}
   m_Layer: 0
   m_Name: "\u6C34\u6876A"
   m_TagString: Untagged
@@ -12785,8 +12786,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.4615445, y: 0.1282151, z: 1}
-  m_Center: {x: 0, y: 0.06227033, z: 0}
+  m_Size: {x: 0.4615445, y: 0.1282151, z: 0.47070217}
+  m_Center: {x: 0, y: 0.06227033, z: -0.00091576576}
 --- !u!136 &1640944508
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -12810,6 +12811,27 @@ CapsuleCollider:
   m_Height: 0.60440016
   m_Direction: 1
   m_Center: {x: 0, y: 0.2985314, z: -0.003663063}
+--- !u!65 &1640944509
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640944497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5219834, y: 0.21978909, z: 0.54029834}
+  m_Center: {x: -0.00091564655, y: 0.4871739, z: -0.00091582537}
 --- !u!1 &1646230863 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5599977189923085405, guid: 52de52c7b8f18d14e8235b68aa957a3e,
