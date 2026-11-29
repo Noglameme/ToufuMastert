@@ -26,7 +26,7 @@ namespace Tofu.EditorTools
         {
             int pass, fail;
 
-            void Check(string what, bool ok, string detail)
+            void Check(string what, bool ok, string detail = "")
             {
                 if (ok) pass++; else fail++;
                 Debug.Log("[自检] " + (ok ? "✔ " : "✘ ") + what + (string.IsNullOrEmpty(detail) ? "" : "　" + detail));
