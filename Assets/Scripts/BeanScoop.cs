@@ -206,6 +206,44 @@ namespace Tofu
             Debug.Log("[Tofu] VR 舀豆：勺子碰到第 " + (index + 1) + " 层，整层消失，勺上出现豆子");
         }
 
+        // ---------------- VR 触碰倒豆进磨眼 ----------------
+        // 勺子上有豆子时，检测点进入「磨盘倒豆区」的范围，就把这一勺倒进磨眼。
+        // 磨眼满了不倒，豆子留在勺上。
+        void TryPourIntoMill(Vector3 p)
+        {
+            if (!autoPourIntoMill) return;
+            if (millPourZone == null) return;
+
+            if (millCache == null) millCache = FindObjectOfType<MillGrinder>();
+            if (millCache == null) return;
+            if (millCache.Full) return;
+
+            Vector3 cp = millPourZone.ClosestPoint(p);
+            if ((cp - p).sqrMagnitude > 1e-8f) return;   // 点不在区域内
+
+            if (!millCache.AddLayer()) return;
+
+            Clear();
+            Haptic();
+            Debug.Log("[Tofu] VR 倒豆：勺子碰到磨盘，磨眼已有 " + millCache.Hopper + " 层");
+        }
+
+        Transform SelectingHand()
+        {
+            var grab = GetComponent<XRGrabInteractable>();
+            if (grab != null && grab.interactorsSelecting.Count > 0)
+                return grab.interactorsSelecting[0].transform;
+            return transform;
+        }
+
+        void Haptic()
+        {
+            var hand = SelectingHand();
+            if (hand == null) return;
+            if (pourHapticAmp <= 0f || pourHapticLen <= 0f) return;
+            Haptics.Pulse(hand, Mathf.Clamp01(pourHapticAmp), pourHapticLen);
+        }
+
         /// <summary>几个物体合起来的世界包围盒（和 FilterStation 同一套算法）。</summary>
         public static Bounds BoundsOf(Transform t)
         {

@@ -408,7 +408,7 @@ namespace Tofu
                     }
                     else
                     {
-                        Prompt = "左键　把豆子倒进磨眼";
+                        Prompt = HandMode ? "让勺上的豆子碰到磨盘，豆子就倒进去了" : "左键　把豆子倒进磨眼";
                     }
                     return;
                 }
