@@ -54,6 +54,7 @@ namespace Tofu.EditorTools
                 pile.gameObject.SetActive(true);
                 yield return null;
                 Check("豆层已激活", scoop.LayersLeft > 0, "LayersLeft=" + scoop.LayersLeft);
+                int baseLayers = scoop.LayersLeft;
 
                 // 测试时绕过工序限制；被拿起用 MarkHeld 模拟
                 int[] savedSteps = scoop.onlySteps;
@@ -81,7 +82,7 @@ namespace Tofu.EditorTools
                     yield return new WaitForSecondsRealtime(0.4f);
 
                     Check("第一勺：勺子装满", scoop.HasBeans, "HasBeans=" + scoop.HasBeans);
-                    Check("第一勺：豆层还在", scoop.LayersLeft == 8, "LayersLeft=" + scoop.LayersLeft);
+                    Check("第一勺：豆层还在", scoop.LayersLeft == baseLayers, "LayersLeft=" + scoop.LayersLeft + "（应为 " + baseLayers + "）");
 
                     // 倒掉勺上的豆子，再碰一次 —— 第二勺就该少一层
                     scoop.Clear();
@@ -89,7 +90,7 @@ namespace Tofu.EditorTools
 
                     Check("第二勺：整层消失", !scoop.layers[top].gameObject.activeSelf,
                         "第 " + (top + 1) + " 层 activeSelf=" + scoop.layers[top].gameObject.activeSelf);
-                    Check("剩 7 层", scoop.LayersLeft == 7, "LayersLeft=" + scoop.LayersLeft);
+                    Check("少了一层", scoop.LayersLeft == baseLayers - 1, "LayersLeft=" + scoop.LayersLeft + "（应为 " + (baseLayers - 1) + "）");
                     Check("勺上出现豆子", scoop.beansOnLadle != null && scoop.beansOnLadle.activeSelf,
                         scoop.beansOnLadle != null ? "activeSelf=" + scoop.beansOnLadle.activeSelf : "未指派");
                     Check("HasBeans=true", scoop.HasBeans);
