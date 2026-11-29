@@ -11,6 +11,8 @@ EditorBuildSettings:
   m_configObjects:
     Unity.XR.PICO.LivePreview.Settings: {fileID: 11400000, guid: 53859f8052e94df4d9f2197b9a2df2e3,
       type: 2}
+    com.unity.input.settings: {fileID: 11400000, guid: 5e07ea050fbc0ae4aa158a2c354c2c66,
+      type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 628b6f2d67de1264f974267cd6a2f88e,
       type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: f6e6ee1f818263d4eacff5a2ce6e32ce,
