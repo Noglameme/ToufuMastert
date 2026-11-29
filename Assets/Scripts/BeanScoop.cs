@@ -152,9 +152,15 @@ namespace Tofu
                 if (!ok) return;
             }
 
-            if (HasBeans) return;
-
             Vector3 p = TouchWorldPoint();
+
+            // 勺上已经有豆子：碰到磨盘上的倒豆区就直接倒进磨眼
+            if (HasBeans)
+            {
+                TryPourIntoMill(p);
+                return;
+            }
+
             float r = Mathf.Max(0.001f, touchRadius);
             float r2 = r * r;
 
