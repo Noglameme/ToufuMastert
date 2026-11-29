@@ -44,8 +44,15 @@ namespace Tofu
         [Tooltip("第几步之后换成泡发豆（0 起算，浸泡是第 3 步 = 2）")]
         public int soakSwapAfterStep = 2;
 
+        [Header("倒豆（第 0 步）：簸箕上的点 + 木桶 A 上方的区域")]
+        [Tooltip("簸箕上的倒豆点（空物体）。名字里带「倒豆点」会自动找到，也可以直接拖")]
+        public Transform beanPourPoint;
+        [Tooltip("木桶 A 上方的判定区域，拖一个 Collider 进来（勾不勾 Is Trigger 都行）")]
+        public Collider beanPourZone;
+
         GameObject bucketPile;      // 倒进桶里的那堆（PourBeansInto 里记下）
         bool soakSwapped;
+        bool pourRefsTried;
         int beansLeftNow;
 
         Camera cam;
@@ -466,11 +473,14 @@ namespace Tofu
                 }
             }
             
-            // ---- 倒豆入桶：手上拿着簸箕，看着水桶按左键 ----
-            if (Holding("簸箕") && got && pm != null && pm.Index == 0)
+            // ---- 倒豆入桶：簸箕上的「倒豆点」进入木桶 A 上方区域，按扳机 ----
+            if (Holding("簸箕") && pm != null && pm.Index == 0)
             {
-                string hn = hoverCol.name;
-                if (hn.StartsWith("水桶A") || hn.StartsWith("水桶B"))
+                EnsurePourRefs(HeldTool);
+                var pourPoint = BeanPourPointOf(HeldTool);
+                var pourZone = beanPourZone;
+
+                if (pourPoint != null && pourZone != null && BeanPourZoneHolds(pourPoint, pourZone))
                 {
                     if (beansLeftNow > 0)
                     {
@@ -480,13 +490,13 @@ namespace Tofu
 
                     if (ActDown())
                     {
-                        PourBeansInto(hoverCol.transform);
+                        PourBeansInto(BucketOf(pourZone));
                         pm.AddFixed(1f - pm.Progress);
                         Prompt = "";
                     }
                     else
                     {
-                        Prompt = "左键　把豆子倒进桶里";
+                        Prompt = "扳机　把豆子倒进桶里";
                     }
                     return;
                 }
