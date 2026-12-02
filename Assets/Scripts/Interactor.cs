@@ -3,10 +3,11 @@ using UnityEngine;
 namespace Tofu
 {
     /// <summary>
-    /// 左右手交互：左键=左手，右键=右手。
+    /// 左右手交互。PC：左键 = 左手、右键 = 右手；VR：侧键 = 抓 / 放、扳机 = 互动（抓放本身交给 XRI）。
     /// 看着可拿的东西按下就拿起，松开就放下；
-    /// 看着当前工序的目标物按住，进度条往前走；
-    /// 拿着木勺看液面按左键是舀，满勺看着容器按右键是倒。
+    /// 各道工序的推进方式不同：选豆靠挑坏豆，洗豆靠接水，磨浆 / 煮浆 / 压榨靠按住互动键，
+    /// 过滤靠舀豆浆的勺数，浸泡与蹲脑按时间自动走；
+    /// VR 里木勺舀豆、倒豆、倒豆浆靠勺上的检测点碰触，PC 仍是对着目标按左键。
     /// </summary>
     public class Interactor : MonoBehaviour
     {
@@ -342,7 +343,7 @@ namespace Tofu
                     + " 上一帧提示=" + (promptText == null ? "" : promptText));
             }
 
-                        // 浸泡结束（进入磨浆）时，把桶里的干豆换成泡发豆
+            // 浸泡结束（进入磨浆）时，把桶里的干豆换成泡发豆
             if (pm != null && !soakSwapped && pm.Index > soakSwapAfterStep && bucketPile != null)
             {
                 soakSwapped = true;
@@ -385,7 +386,7 @@ namespace Tofu
             }
             var scoopTool = HeldComp<BeanScoop>();
             var milkSpoon = HeldComp<LiquidScoop>();
-            // ---- 倒豆进磨眼：拿着满勺，对着石磨按左键 ----
+            // ---- 倒豆进磨眼（PC）：拿着满勺，对着石磨按左键；VR 走 BeanScoop 的碰触倒豆 ----
             var mill = FindObjectOfType<MillGrinder>();
             if (scoopTool != null && got && mill != null && scoopTool.HasBeans)
             {
@@ -414,7 +415,7 @@ namespace Tofu
                 }
             }
 
-            // ---- 舀豆：手上拿着木勺，对着桶里的泡发豆按左键 ----
+            // ---- 舀豆（PC）：手上拿着木勺，对着桶里的泡发豆按左键；VR 用勺上的检测点碰豆层 ----
             if (scoopTool != null && got)
             {
                 // 射线打在桶、豆堆、或它们的子物体上，都算“对着桶”
@@ -447,7 +448,7 @@ namespace Tofu
                 }
             }
 
-            // ---- 舀豆浆：拿着木勺，对着木桶B 按左键 ----
+            // ---- 舀豆浆（PC）：拿着木勺，对着木桶B 按左键 ----
             if (milkSpoon != null && got && !milkSpoon.HasMilk)
             {
                 bool inBucketB = false;
@@ -490,7 +491,7 @@ namespace Tofu
                 }
             }
             
-            // ---- 倒豆入桶：簸箕上的「倒豆点」进入木桶 A 上方区域，按扳机 ----
+            // ---- 倒豆入桶：簸箕上的「倒豆点」进入木桶 A 上方区域，按互动键 ----
             if (Holding("簸箕") && pm != null && pm.Index == 0)
             {
                 EnsurePourRefs(HeldTool);
@@ -520,7 +521,7 @@ namespace Tofu
                     return;
                 }
             }
-            // ---- 水龙头：对着按左键开关 ----
+            // ---- 水龙头：对着按互动键开关（PC 左键 / VR 扳机）----
             var faucet = got ? hoverCol.GetComponentInParent<Faucet>() : null;
             if (faucet != null)
             {
@@ -529,7 +530,7 @@ namespace Tofu
                 return;
             }
 
-            // ---- 灶台：对着柴火按左键点火 ----
+            // ---- 灶台：对着柴火按互动键点火 ----
             var pot = got ? hoverCol.GetComponentInParent<BoilPot>() : null;
             if (pot != null && pm != null && pm.Index == 5)
             {
@@ -874,7 +875,7 @@ namespace Tofu
                     pm.AddProgress(Time.deltaTime / pm.StepDuration);
                     return;
 
-                // 磨浆：按住左键转磨；没放桶就转不动
+                // 磨浆：按住互动键转磨（PC 左键 / VR 扳机）；没放桶就转不动
                 case 3:
                     {
                         var m = FindObjectOfType<MillGrinder>();
@@ -903,9 +904,8 @@ namespace Tofu
                         return;
                     }
 
-                // 选豆：点掉坏豆。对着簸箕点也算，避免死角
+                // 选豆：进度只来自"点掉坏豆"和"倒豆入桶"，这里不再兜底
                 case 0:
-                    // 选豆只认"点掉坏豆"和"倒豆入桶"，不再做兜底
                     return;
 
                 // 洗豆注水：把桶放到水龙头下面接水，水位涨满就过；不再对着桶按左键

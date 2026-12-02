@@ -83,7 +83,7 @@ namespace Tofu
             }
         }
 
-        /// <summary>总圈数 = 总勺数（一勺磨一圈）。9 层 × 2 勺/层 = 18 圈</summary>
+        /// <summary>总圈数 = 总勺数（一勺磨一圈），例：木勺 8 层 × 2 勺/层 = 16 圈</summary>
         public int TotalTurns
         {
             get

@@ -4,7 +4,7 @@ namespace Tofu
 {
     /// <summary>
     /// 模具：倒豆花 → 连点压板压几下 → 拿起压板，豆花变豆腐。
-    /// 不做位置吸附；只做一件事：压板放下时把朝向归到 (0,0,0)。
+    /// 不做位置吸附；压板放下时把朝向归到 (0,0,0)；压够次数再松手就亮出豆腐。
     /// </summary>
     public class PressStation : MonoBehaviour
     {

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Tofu
 {
     /// <summary>
-    /// 一颗坏豆：看着它点一下左键就被挑掉，同时推进"选豆"这道工序。
+    /// 一颗坏豆：看着它按互动键（PC 左键 / VR 扳机）就被挑掉，同时推进"选豆"这道工序。
     /// </summary>
     public class BadBean : MonoBehaviour
     {

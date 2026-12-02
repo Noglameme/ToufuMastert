@@ -5,7 +5,7 @@ namespace Tofu
 {
     /// <summary>
     /// 挂在道具上的"可交互"组件：声明这个物体叫什么、能不能拿、服务哪几道工序。
-    /// 交互判定不再靠 GameObject.Find(名字)，改由 Interactor 读这个组件。
+    /// Interactor 与 ProcessManager 优先读这个组件；流程找目标找不到服务该步的组件时，才退回按名字找。
     /// </summary>
     public class Interactable : MonoBehaviour
     {

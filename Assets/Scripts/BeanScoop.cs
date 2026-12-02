@@ -4,7 +4,8 @@ using UnityEngine.XR.Interaction.Toolkit;
 namespace Tofu
 {
     /// <summary>
-    /// 挂在木勺上：对着桶里的豆堆按左键，从最上面一层开始舀。
+    /// 挂在木勺上。PC：对着桶里的豆堆按左键舀；VR：勺上的检测点碰到豆层就舀（touchScoop）。
+    /// 每 scoopsPerLayer 勺少一层（touchCountsAsScoop 勾上时与 PC 同一套计数）。
     /// 层数由你在 Inspector 里手动列，元素 0 = 最下面一层。
     /// </summary>
     public class BeanScoop : MonoBehaviour
@@ -131,8 +132,10 @@ namespace Tofu
         }
 
         // ---------------- VR 触碰舀豆 ----------------
-        // 每 touchInterval 秒查一次：勺子上的检测点如果碰到某一层的包围盒，就把那一层吃掉。
-        // 一轮最多吃一层；而且吃完后 HasBeans = true，会一直拦住，直到把豆子倒进磨眼。
+        // 每 touchInterval 秒查一次：勺子上的检测点碰到某一层的包围盒，就算一次舀。
+        // touchCountsAsScoop 勾上（默认）：和 PC 同一套计数，每 scoopsPerLayer 勺少一层；
+        // 不勾：碰一下整层消失（旧行为）。
+        // 一次只处理一层；勺上装满豆子后只检查「倒进磨眼」，不再继续舀。
         void Update()
         {
             if (!touchScoop) return;

@@ -51,7 +51,7 @@ namespace Tofu
             if (steam != null) steam.gameObject.SetActive(false);
         }
 
-        /// <summary>左键点柴火</summary>
+        /// <summary>点火（对着柴火按互动键）</summary>
         public void LightUp()
         {
             if (Lit) return;

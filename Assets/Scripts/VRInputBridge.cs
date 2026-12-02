@@ -5,11 +5,11 @@ namespace Tofu
 {
     /// <summary>
     /// VR 手柄 → 游戏动作的桥。
-    /// 只做三件事：把右手的「侧键 / 扳机」翻译成 Interactor 认识的三个信号
-    /// （抓放、做事按下、做事按住）。PC 的鼠标键盘逻辑一行都不用改。
+    /// 把左右手的「侧键 / 扳机」各自翻译成 Interactor 认识的信号
+    /// （抓放按下、做事按下、做事按住）。PC 的鼠标键盘逻辑一行都不用改。
     ///
-    /// 挂在 XR Rig 根上即可。两个 Action 建议引用
-    /// XRI Default Input Actions 里的 XRI RightHand Interaction / Select 与 Activate，
+    /// 挂在 XR Rig 根上即可。四个 Action 分别引用
+    /// XRI Default Input Actions 里的 XRI LeftHand / RightHand Interaction 的 Select 与 Activate，
     /// 这样以后改键位还是在那份 .inputactions 里改，不用碰代码。
     /// </summary>
     public class VRInputBridge : MonoBehaviour
@@ -28,7 +28,7 @@ namespace Tofu
 
         public bool logInput = false;
 
-        // ---- Interactor 只读这三个 ----
+        // ---- Interactor 读这些（左右手各一组）----
         public bool GripLeftDown { get { return leftGrip.action != null && leftGrip.action.WasPressedThisFrame(); } }
         public bool GripRightDown { get { return rightGrip.action != null && rightGrip.action.WasPressedThisFrame(); } }
         public bool ActLeftDown { get { return leftAct.action != null && leftAct.action.WasPressedThisFrame(); } }
