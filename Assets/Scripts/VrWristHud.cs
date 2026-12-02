@@ -52,7 +52,7 @@ namespace Tofu
         public bool showHint = true;
         public bool showPrompt = true;
         public bool showProgress = true;
-        [Tooltip("把提示里的 PC 键位换成手柄键位：左键→扳机、右键→侧键")]
+        [Tooltip("把提示里的 PC 键位换成手柄键位：左键→扳机、E→侧键")]
         public bool vrKeyNormalize = true;
 
         [Header("文字格式")]
@@ -143,7 +143,7 @@ namespace Tofu
         {
             if (!vrKeyNormalize || string.IsNullOrEmpty(s)) return s;
             if (interactor != null && !interactor.HandMode) return s;   // PC 模式保留键盘/鼠标键名
-            return s.Replace("左键", "扳机").Replace("右键", "侧键").Replace("E　", "侧键　");
+            return s.Replace("左键", "扳机").Replace("E　", "侧键　");
         }
 
         void RefreshAlpha()

@@ -14,7 +14,7 @@ namespace Tofu
         [Tooltip("绕哪个点转，一般拖 石磨 自己的 Transform")]
         public Transform pivotCenter;
 
-        [Tooltip("按住左键时每秒转多少度（360 = 4 秒一圈）")]
+        [Tooltip("按住互动键时每秒转多少度（PC 左键 / VR 扳机；360 = 4 秒一圈）")]
         public float degPerSecond = 90f;
 
         [Header("入料口（最多两层）")]
